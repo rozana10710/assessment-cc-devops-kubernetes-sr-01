@@ -54,9 +54,13 @@ jobs:
       - name: summary
         if : ${{ always()}}
         run: |
-          echo "results summary:"
-          echo ""
-          echo "install: ${{steps.install.outcome}} "
-          echo "liniting: ${{steps.liniting.outcome}} "
-          echo "test: ${{steps.test.outcome}} "
-          echo "build: ${{steps.build.outcome}} "
+          {
+            echo "## CI results"
+            echo ""
+            echo "| Step | Result |"
+            echo "|---|---|"
+            echo "| Install | ${{ steps.install.outcome }} |"
+            echo "| Lint | ${{ steps.liniting.outcome }} |"
+            echo "| Test | ${{ steps.test.outcome }} |"
+            echo "| Build | ${{ steps.build.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
