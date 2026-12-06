@@ -1,0 +1,29 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: rdicidr
+  region: eu-west-1
+  version: "1.37"
+
+vpc:
+  nat:
+    gateway: Single
+
+iam:
+  withOIDC: true
+  serviceAccounts:
+    - metadata:
+        name: aws-load-balancer-controller
+        namespace: kube-system
+      wellKnownPolicies:
+        awsLoadBalancerController: true
+
+fargateProfiles:
+  - name: system
+    selectors:
+      - namespace: kube-system
+      - namespace: default
+  - name: app
+    selectors:
+      - namespace: production
