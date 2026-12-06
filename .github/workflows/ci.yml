@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codebase/rdicidr-0.1.0
+    steps:
+      - name : Checkout code
+        uses: actions/checkout@v3
+      - name: setup
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: codebase/rdicidr-0.1.0/.nvmrc
+          cache: "npm"
+          cache-dependency-path: codebase/rdicidr-0.1.0/package-lock.json
+      - name: install
+        id: install
+        run: npm install
+
+      - name: lint
+        id: lint
+        if: steps.install.outcome == 'success'
+        run: npm run lint
+
+      - name: test
+        id: test
+        if: steps.install.outcome == 'success'
+        run: CI=true npm run test
+
+      - name: build
+        id: build
+        if: steps.install.outcome == 'success'
+        run: npm run build
+
+      - name : summary
+        if: always()
+        run: |
+          echo "## CI Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Install: ${{ steps.install.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Lint: ${{ steps.lint.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Test: ${{ steps.test.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Build: ${{ steps.build.outcome }}" >> $GITHUB_STEP_SUMMARY
+
+
