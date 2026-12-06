@@ -1,13 +1,11 @@
-name: CI_test
+name: CI
 
 on:
   pull_request:
-    branches:
-      - main
-
+    branches: [ main ]
 
 concurrency:
-  group: ci-test-${{ github.event.pull_request.number}}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -15,52 +13,46 @@ permissions:
 
 jobs:
   ci:
-    name: building a ci pipeline for the code
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: codebase/rdicidr-0.1.0
-
     steps:
-      - name: checkout repo
-        uses: actions/checkout@v4
-
-      - name: set up node
+      - name : Checkout code
+        uses: actions/checkout@v3
+      - name: setup
         uses: actions/setup-node@v4
         with:
           node-version-file: codebase/rdicidr-0.1.0/.nvmrc
-          cache: npm
+          cache: "npm"
           cache-dependency-path: codebase/rdicidr-0.1.0/package-lock.json
-
-      - name: installation
+      - name: install
         id: install
         run: npm install
 
-      - name: liniting stage
-        id: liniting
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+      - name: lint
+        id: lint
+        if: steps.install.outcome == 'success'
         run: npm run lint
 
-      - name: test stage
+      - name: test
         id: test
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run : CI=true npm run test
+        if: steps.install.outcome == 'success'
+        run: CI=true npm run test
 
-      - name: build stage
+      - name: build
         id: build
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run : npm run build
+        if: steps.install.outcome == 'success'
+        run: npm run build
 
-      - name: summary
-        if : ${{ always()}}
+      - name : summary
+        if: always()
         run: |
-          {
-            echo "## CI results"
-            echo ""
-            echo "| Step | Result |"
-            echo "|---|---|"
-            echo "| Install | ${{ steps.install.outcome }} |"
-            echo "| Lint | ${{ steps.liniting.outcome }} |"
-            echo "| Test | ${{ steps.test.outcome }} |"
-            echo "| Build | ${{ steps.build.outcome }} |"
-          } >> "$GITHUB_STEP_SUMMARY"
+          echo "## CI Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- Install: ${{ steps.install.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Lint: ${{ steps.lint.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Test: ${{ steps.test.outcome }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Build: ${{ steps.build.outcome }}" >> $GITHUB_STEP_SUMMARY
+
+
