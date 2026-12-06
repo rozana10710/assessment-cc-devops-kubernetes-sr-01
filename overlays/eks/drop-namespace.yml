@@ -1,0 +1,6 @@
+# namespace is created once by the admin, the cd role can't manage namespaces
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+$patch: delete
